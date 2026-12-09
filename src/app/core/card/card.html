@@ -7,6 +7,10 @@
     <!--event binding-->
     <a href="#" class="btn btn-primary" (click)="addfav.emit(confCard())">add to favorites</a>
     <a href="#" class="btn btn-primary" (click)="like.emit(confCard())">Like-{{confCard().nbLikes}}</a>
+    <!-- <a href="#" class="btn btn-primary" routerLink="/conferences/{{confCard().id}}">Details</a> -->
+    <a href="#" class="btn btn-primary" [routerLink]="['/conferences', confCard().id]">Details</a>
+
+
 
   </div>
 </div>
