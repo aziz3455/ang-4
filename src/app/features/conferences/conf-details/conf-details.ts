@@ -1,7 +1,7 @@
-import { Component, inject, input, numberAttribute, signal } from '@angular/core';
+import { Component, inject, input, numberAttribute, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { ConfServices } from '../../../services/conf-services';
 import { CommonModule } from '@angular/common';
+import { ConfServices } from '../../../services/conf-services';
 
 @Component({
   selector: 'app-conf-details',
@@ -9,20 +9,30 @@ import { CommonModule } from '@angular/common';
   templateUrl: './conf-details.html',
   styleUrl: './conf-details.css',
 })
-export class ConfDetails {
-  idActiveRoute!:number
-id = input.required({ transform: numberAttribute });
-  confService = inject(ConfServices)
-  confD = signal<ReturnType<ConfServices['getById']> | undefined>(undefined);
-  //inject servive avec inject()
-  activeRoute =inject(ActivatedRoute)
-  //injecter le service ActivatedRoute in the constructor
-  constructor(private route: ActivatedRoute) {  //activate route un service predifinie 
-  console.log(this.route.snapshot.params['idActiveRoute']) //snapshot pour recuperer les parametres de l'url
-  console.log(this.idActiveRoute)
+export class ConfDetails implements OnInit {
+  private confService = inject(ConfServices);
+  private route = inject(ActivatedRoute);
 
-}
-ngOnInit(){
-  this.confD.set(this.confService.getById(this.id()))
-}
+  id = input<number | undefined>(undefined, { transform: numberAttribute });
+
+  idActiveRoute!: number;
+  confD = signal<any | undefined>(undefined);
+
+  ngOnInit(): void {
+    this.idActiveRoute = Number(this.route.snapshot.params['idActiveRoute']);
+    console.log('route param id:', this.idActiveRoute);
+
+    const idToUse = this.id() ?? this.idActiveRoute;
+
+    if (!idToUse || Number.isNaN(idToUse)) {
+      console.error('Invalid conference id:', idToUse);
+      return;
+    }
+
+    this.confService.getById(idToUse).subscribe({
+      next: (data: any) => this.confD.set(data),
+      error: (err: any) =>
+        console.error('Erreur lors de la récupération des détails de la conférence :', err),
+    });
+  }
 }

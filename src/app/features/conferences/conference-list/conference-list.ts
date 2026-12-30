@@ -18,6 +18,9 @@ export class ConferenceList {
   constructor() {
     this.x.set(2)
     console.log(this.x())
+    this.confService.getlist().subscribe((data) => {
+      this.confService.confList.set(data);
+    });
   }
   
   searchTerm: string = '';
@@ -34,12 +37,14 @@ export class ConferenceList {
   }
 }
  searchConferences(){
-    return this.confService.getList().filter(conference => conference.titre.toLowerCase().includes(this.searchTerm.toLowerCase()));
- }
+return this.confService.confList().filter(conf => conf.titre.toLowerCase().includes(this.searchTerm.toLowerCase()));}
 
  liker(conf: Conference) {
-  this.confService.confList.update(list =>
-    list.map(c => c.id === conf.id ? { ...c, nbLikes: c.nbLikes + 1 } : c)
-  );
+  return this.confService.confList().map((c) => {
+    if (c.id === conf.id) {
+      c.nbLikes++;
+    }
+    return c;
+  });
 }
 }

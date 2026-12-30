@@ -1,13 +1,20 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { Conference } from '../models/conference';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ConfServices {
+  getById(idToUse: number) {
+    throw new Error('Method not implemented.');
+  }
   httpClient = inject(HttpClient);
   url = "http://localhost:3000/conferences";
+
+  confList = signal<Conference[]>([]);
+
   /*confList=signal([
     {
       id: 1,
@@ -65,4 +72,7 @@ export class ConfServices {
   //getById(id: number) {
     //return this.confList().find((conf) => conf.id == id);
   //}
+  getlist():Observable<Conference[]> {
+    return this.httpClient.get<Conference[]>(this.url);
+  }
 }
